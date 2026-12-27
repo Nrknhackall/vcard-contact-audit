@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -15,7 +16,7 @@ class Card:
 
 def _unfold(text: str) -> list[tuple[str, int]]:
     logical: list[tuple[str, int]] = []
-    for number, line in enumerate(text.splitlines(), 1):
+    for number, line in enumerate(re.split(r"\r\n|\r|\n", text), 1):
         if line.startswith((" ", "\t")) and logical:
             previous, origin = logical[-1]
             logical[-1] = (previous + line[1:], origin)
