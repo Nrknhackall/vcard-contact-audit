@@ -23,6 +23,15 @@ class VCardAuditTests(unittest.TestCase):
         text = GOOD.replace("EMAIL:person@example.test", "NOTE:first\u2028second\nEMAIL:person@example.test")
         self.assertEqual(audit(text), [])
 
+    def test_vcard_4_version_must_immediately_follow_begin(self):
+        text = GOOD.replace("VERSION:4.0\n", "PRODID:-//Example//EN\nVERSION:4.0\n")
+        result = audit(text)
+        self.assertTrue(any("VERSION:4.0 must immediately follow BEGIN:VCARD" in issue for issue in result))
+
+    def test_vcard_3_version_may_follow_other_properties(self):
+        text = "BEGIN:VCARD\nFN:Example Person\nVERSION:3.0\nEND:VCARD\n"
+        self.assertEqual(audit(text), [])
+
     def test_missing_formatted_name(self):
         result = audit(GOOD.replace("FN:Example Person\n", ""))
         self.assertTrue(any("missing non-empty FN" in issue for issue in result))
