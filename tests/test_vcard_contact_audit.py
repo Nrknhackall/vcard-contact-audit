@@ -19,6 +19,10 @@ class VCardAuditTests(unittest.TestCase):
         text = GOOD.replace("FN:Example Person", "FN:Example\n Person")
         self.assertEqual(audit(text), [])
 
+    def test_unicode_line_separator_remains_in_property_value(self):
+        text = GOOD.replace("EMAIL:person@example.test", "NOTE:first\u2028second\nEMAIL:person@example.test")
+        self.assertEqual(audit(text), [])
+
     def test_missing_formatted_name(self):
         result = audit(GOOD.replace("FN:Example Person\n", ""))
         self.assertTrue(any("missing non-empty FN" in issue for issue in result))
