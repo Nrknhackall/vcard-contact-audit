@@ -67,6 +67,8 @@ def audit(text: str) -> list[str]:
         version = card.properties.get("VERSION", [])
         if len(version) != 1 or version[0][0] not in {"3.0", "4.0"}:
             issues.append(f"VCARD {index} (line {card.start_line}): requires one supported VERSION:3.0 or VERSION:4.0")
+        elif version[0][0] == "4.0" and version[0][1] != card.start_line + 1:
+            issues.append(f"line {version[0][1]}: VERSION:4.0 must immediately follow BEGIN:VCARD")
         fn = card.properties.get("FN", [])
         if not fn or not any(value.strip() for value, _ in fn):
             issues.append(f"VCARD {index} (line {card.start_line}): missing non-empty FN")
